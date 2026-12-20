@@ -1,0 +1,338 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+
+@theme {
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --color-space: #05060C;
+  --color-obsidian: #090C15;
+  --color-glass: #111827;
+  --color-aurora-cyan: #22D3EE;
+  --color-aurora-blue: #3B82F6;
+  --color-aurora-violet: #8B5CF6;
+  --color-aurora-lavender: #C4B5FD;
+  --color-ice: #F8FAFC;
+}
+
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@property --orbital-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-space);
+    color: var(--text-ice);
+    font-family: var(--font-sans);
+    color-scheme: dark;
+    overflow-x: clip;
+  }
+
+  section[id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-space);
+    color: var(--text-ice);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-cyan);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+/* Global Background Grid & Noise */
+.aurora-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.aurora-noise {
+  background-image: radial-gradient(rgba(248, 250, 252, 0.35) 0.65px, transparent 0.65px);
+  background-size: 24px 24px;
+  opacity: 0.025;
+}
+
+/* =========================================================
+   Reusable Luminous Card System
+   Layered pseudo-elements, border beam, pointer spotlight
+   ========================================================= */
+@keyframes aurora-beam-spin {
+  from {
+    --beam-angle: 0deg;
+  }
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+@keyframes aurora-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2%, -2%, 0) scale(1.04);
+  }
+}
+
+@keyframes slow-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hero-float {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes light-sweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.animate-hero-float {
+  animation: hero-float 9s ease-in-out infinite;
+}
+
+.animate-light-sweep {
+  animation: light-sweep 7s ease-in-out infinite;
+}
+
+.aurora-card {
+  --aurora-rgb: 34, 211, 238;
+  --aurora-rgb-2: 139, 92, 246;
+  --aurora-intensity: 1;
+  --pointer-x: 50%;
+  --pointer-y: 35%;
+  --pointer-active: 0;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+
+  position: relative;
+  border-radius: 1.35rem;
+  background: linear-gradient(
+    165deg,
+    rgba(17, 24, 39, 0.76) 0%,
+    rgba(9, 12, 21, 0.90) 100%
+  );
+  box-shadow:
+    0 20px 50px -24px rgba(0, 0, 0, 0.85),
+    0 0 36px -14px rgba(var(--aurora-rgb), calc(0.20 * var(--aurora-intensity))),
+    inset 0 1px 0 0 rgba(248, 250, 252, 0.09);
+  transform: perspective(1100px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translate3d(0, 0, 0);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  contain: layout style;
+  isolation: isolate;
+}
+
+@media (min-width: 768px) {
+  .aurora-card {
+    backdrop-filter: blur(10px);
+  }
+}
+
+.aurora-card-interactive:hover {
+  transform: perspective(1100px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translate3d(0, -3px, 0);
+}
+
+/* Ambient subtle outer rim + animated border beam */
+.aurora-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    rgba(var(--aurora-rgb), calc(0.45 * var(--aurora-intensity))),
+    rgba(148, 163, 184, 0.14) 45%,
+    rgba(var(--aurora-rgb-2), calc(0.36 * var(--aurora-intensity)))
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 280ms ease;
+}
+
+/* Animated rotating border beam layer */
+.aurora-card-beam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 245deg,
+    rgba(var(--aurora-rgb), calc(0.85 * var(--aurora-intensity))) 295deg,
+    rgba(248, 250, 252, calc(0.65 * var(--aurora-intensity))) 320deg,
+    rgba(var(--aurora-rgb-2), calc(0.75 * var(--aurora-intensity))) 342deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.52;
+  animation: aurora-beam-spin 7.5s linear infinite;
+  animation-play-state: running;
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity 260ms ease;
+}
+
+.aurora-card-beam:hover::after {
+  opacity: 0.98;
+}
+
+/* Inner radial ambient + pointer spotlight layers inside card */
+.aurora-card-ambient {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      420px circle at 18% 0%,
+      rgba(var(--aurora-rgb), calc(0.11 * var(--aurora-intensity))),
+      transparent 65%
+    ),
+    radial-gradient(
+      360px circle at 92% 100%,
+      rgba(var(--aurora-rgb-2), calc(0.09 * var(--aurora-intensity))),
+      transparent 65%
+    );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.aurora-card-spotlight {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    460px circle at var(--pointer-x) var(--pointer-y),
+    rgba(var(--aurora-rgb), calc(0.18 * var(--aurora-intensity))),
+    rgba(var(--aurora-rgb-2), calc(0.07 * var(--aurora-intensity))) 38%,
+    transparent 70%
+  );
+  opacity: var(--pointer-active);
+  transition: opacity 240ms ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.aurora-card-topline {
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(var(--aurora-rgb), calc(0.7 * var(--aurora-intensity))),
+    rgba(248, 250, 252, 0.55),
+    rgba(var(--aurora-rgb-2), calc(0.65 * var(--aurora-intensity))),
+    transparent
+  );
+  pointer-events: none;
+  z-index: 4;
+}
+
+.animate-aurora-drift {
+  animation: aurora-drift 18s ease-in-out infinite;
+}
+
+.animate-slow-orbit {
+  animation: slow-orbit 48s linear infinite;
+}
+
+.animate-slow-orbit-reverse {
+  animation: slow-orbit 68s linear infinite reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-card-beam::after,
+  .animate-aurora-drift,
+  .animate-slow-orbit,
+  .animate-slow-orbit-reverse,
+  .animate-hero-float,
+  .animate-light-sweep {
+    animation: none;
+  }
+  .aurora-card,
+  .aurora-card-interactive:hover {
+    transform: none;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #05060C;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.24);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 211, 238, 0.5);
+}

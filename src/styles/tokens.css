@@ -1,0 +1,20 @@
+:root {
+  /* Portfolio Design Tokens */
+  --bg-space: #05060C;
+  --bg-obsidian: #090C15;
+  --surface-glass: #111827;
+
+  --accent-cyan: #22D3EE;
+  --accent-blue: #3B82F6;
+  --accent-violet: #8B5CF6;
+  --accent-lavender: #C4B5FD;
+
+  --text-ice: #F8FAFC;
+  --text-slate: #94A3B8;
+
+  --border-subtle: rgba(148, 163, 184, 0.14);
+
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
